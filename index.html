@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Mr. X — AI workspace</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#f1f5f9;background:#080e1a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 70% 8%,#193049 0,transparent 55%),#080e1a}
+main{width:min(100%,780px)}header{display:flex;align-items:center;gap:12px;margin-bottom:42px}
+.logo{display:grid;place-items:center;width:42px;height:42px;background:#a7f3d0;color:#09241c;border-radius:12px;font-weight:900}header b{font-size:20px;letter-spacing:-.03em}
+h1{font-size:clamp(38px,7vw,68px);letter-spacing:-.06em;line-height:1.04;margin:0 0 16px}p{color:#aec0d2;margin:0 0 24px}section{border:1px solid #2c4054;border-radius:18px;background:#101b2a;padding:24px;margin-top:24px}
+label{display:block;font-weight:600;margin-bottom:8px}input{width:100%;border:1px solid #42556b;border-radius:9px;padding:13px;background:#080e1a;color:white;font:inherit}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,a{font:inherit;font-weight:650;text-decoration:none;border:0;border-radius:10px;padding:13px 20px;cursor:pointer}button{background:#a7f3d0;color:#09241c}a{background:#25364a;color:#fff;display:inline-block}small{display:block;color:#a6b8c9;margin-top:12px}#error{color:#fca5a5;margin-top:12px;min-height:1.5em}
+footer{color:#8da2b8;margin:24px 0;font-size:13px}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #a7f3d0;outline-offset:3px}
+</style>
+</head>
+<body><main>
+<header><span class="logo" aria-hidden="true">X</span><b>Mr. X</b></header>
+<h1>Your AI.<br>Your workspace.</h1>
+<p>Open your existing Mr. X assistant to chat, choose AI models and manage your agents. Your server processes requests; this page is only a launcher.</p>
+<section><form id="connect">
+<label for="server">Mr. X server</label>
+<input id="server" type="url" required value="http://127.0.0.1:8765" spellcheck="false" autocomplete="off">
+<small>On your iMac, use the default address. On another device, use your own trusted HTTPS Mr. X address (for example, your private Tailscale address).</small>
+<div class="actions"><button type="submit">Open Mr. X</button><button type="button" id="install">Install app</button></div>
+<div id="error" role="status" aria-live="polite"></div></form></section>
+<footer>Local models stay on your own machine when configured in Mr. X. No credentials, chats or Ollama requests are collected by this static page.</footer>
+</main><script>
+"use strict";
+const field=document.getElementById("server"),error=document.getElementById("error");
+function openApp(install){
+  error.textContent="";
+  try{
+    const url=new URL(field.value.trim());
+    const loopback=["127.0.0.1","localhost","[::1]"].includes(url.hostname);
+    if(!(url.protocol==="https:"||(url.protocol==="http:"&&loopback))||url.username||url.password||url.search||url.hash||url.pathname!=="/")throw Error("Enter a server origin: trusted HTTPS, or HTTP on localhost.");
+    window.location.assign(new URL(install?"/install":"/",url.origin).href);
+  }catch(e){error.textContent=e.message;}
+}
+document.getElementById("connect").addEventListener("submit",e=>{e.preventDefault();openApp(false)});
+document.getElementById("install").addEventListener("click",()=>openApp(true));
+</script></body></html>
